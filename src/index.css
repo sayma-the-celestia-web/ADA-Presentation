@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+:root {
+  --ivory: #F7F0E5;
+  --ivory-elevated: #FCF8F1;
+  --ivory-deep: #EFE5D4;
+  --apricot: #E7A66A;
+  --terracotta: #C96F50;
+  --sage: #A9B59A;
+  --forest: #344C43;
+  --charcoal: #292E2B;
+  --muted: #5C635E;
+  --hairline: rgba(52, 76, 67, 0.14);
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--ivory);
+    color: var(--charcoal);
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: "Bricolage Grotesque", "Plus Jakarta Sans", sans-serif;
+    text-wrap: balance;
+  }
+
+  code, pre, .font-mono {
+    font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle editorial paper grid background */
+.editorial-paper-grid {
+  background-color: var(--ivory);
+  background-image:
+    linear-gradient(to right, rgba(52, 76, 67, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(52, 76, 67, 0.045) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Soft paper grain overlay via subtle radial stipple */
+.editorial-paper-texture {
+  background-image: radial-gradient(rgba(52, 76, 67, 0.05) 0.75px, transparent 0.75px);
+  background-size: 16px 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

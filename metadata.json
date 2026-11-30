@@ -1,0 +1,6 @@
+{
+  "name": "Understanding Algorithm Complexity in Software Systems",
+  "description": "A 15-slide Warm Tech Editorial university presentation for Algorithm Design and Analysis covering complexity fundamentals, asymptotic notation, searching/sorting, and real-world software scalability.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
