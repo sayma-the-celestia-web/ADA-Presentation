@@ -32,8 +32,10 @@ import {
   Slide14QuickSort,
   Slide15SortingComparison,
 } from './components/slides/Presenter5Slides';
+import { OutroVideoSlide } from './components/slides/OutroVideoSlide';
 
 const TOTAL_SLIDES = 15;
+const MAX_STEP = 16; // 15 slides + closing video outro
 
 export default function App() {
   const [currentSlide, setCurrentSlide] = useState<number>(1);
@@ -47,7 +49,7 @@ export default function App() {
   }, []);
 
   const goNext = useCallback(() => {
-    setCurrentSlide((s) => Math.min(TOTAL_SLIDES, s + 1));
+    setCurrentSlide((s) => Math.min(MAX_STEP, s + 1));
   }, []);
 
   const toggleFullscreen = useCallback(async () => {
@@ -93,7 +95,7 @@ export default function App() {
         setCurrentSlide(1);
       } else if (e.key === 'End') {
         e.preventDefault();
-        setCurrentSlide(TOTAL_SLIDES);
+        setCurrentSlide(MAX_STEP);
       } else if (e.key.toLowerCase() === 'g') {
         e.preventDefault();
         setShowOverview((v) => !v);
@@ -142,12 +144,15 @@ export default function App() {
         return <Slide14QuickSort />;
       case 15:
         return <Slide15SortingComparison />;
+      case 16:
+        return <OutroVideoSlide onBackToSlide15={() => setCurrentSlide(15)} />;
       default:
         return <Slide1Title />;
     }
   };
 
-  const activeMeta = SLIDES_META[currentSlide - 1];
+  const activeMeta =
+    currentSlide <= TOTAL_SLIDES ? SLIDES_META[currentSlide - 1] : null;
 
   return (
     <div
@@ -184,7 +189,7 @@ export default function App() {
         </div>
       </main>
 
-      {showNotes && (
+      {showNotes && activeMeta && (
         <SpeakerNotesDrawer
           slideMeta={activeMeta}
           onClose={() => setShowNotes(false)}

@@ -73,8 +73,9 @@ export const TopNavBar: React.FC<TopNavBarProps> = ({
   isFullscreen,
   onToggleFullscreen,
 }) => {
-  const meta = SLIDES_META[currentSlide - 1];
-  const presenter = PRESENTERS.find((p) => p.id === meta.presenterId)!;
+  const isOutro = currentSlide > totalSlides;
+  const meta = !isOutro ? SLIDES_META[currentSlide - 1] : null;
+  const presenter = meta ? PRESENTERS.find((p) => p.id === meta.presenterId) : null;
 
   return (
     <header className="w-full border-b border-[#344C43]/15 bg-[#FCF8F1]/90 backdrop-blur-sm px-4 sm:px-8 h-14 flex items-center justify-between gap-4 shrink-0 z-20">
@@ -84,7 +85,11 @@ export const TopNavBar: React.FC<TopNavBarProps> = ({
           Algorithm Complexity
         </span>
         <span className="hidden lg:inline text-xs text-[#5C635E] whitespace-nowrap shrink-0">
-          · Presenter {presenter.id} of 5 ({presenter.name})
+          {isOutro
+            ? '· Ending Video'
+            : presenter
+            ? `· Presenter ${presenter.id} of 5 (${presenter.name})`
+            : ''}
         </span>
       </div>
 
@@ -102,17 +107,21 @@ export const TopNavBar: React.FC<TopNavBarProps> = ({
         </button>
 
         <span className="font-mono text-xs sm:text-sm font-semibold text-[#344C43] px-2 tabular-nums whitespace-nowrap shrink-0">
-          {String(currentSlide).padStart(2, '0')} / {String(totalSlides).padStart(2, '0')}
+          {isOutro
+            ? 'Outro'
+            : `${String(currentSlide).padStart(2, '0')} / ${String(totalSlides).padStart(2, '0')}`}
         </span>
 
         <button
           type="button"
           onClick={onNext}
-          disabled={currentSlide === totalSlides}
-          aria-label="Next slide"
+          disabled={isOutro}
+          aria-label={currentSlide === totalSlides ? 'Next: Ending video' : 'Next slide'}
           className="h-9 px-2.5 sm:px-3 rounded-lg border border-[#344C43]/15 bg-[#F7F0E5] text-[#344C43] hover:bg-[#EFE5D4] disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex items-center gap-1 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer"
         >
-          <span className="hidden sm:inline">Next</span>
+          <span className="hidden sm:inline">
+            {currentSlide === totalSlides ? 'Outro' : 'Next'}
+          </span>
           <ChevronRight className="w-4 h-4" />
         </button>
       </nav>
@@ -167,9 +176,11 @@ export const PresenterProgressBar: React.FC<PresenterProgressBarProps> = ({
   currentSlide,
   onSelectSlide,
 }) => {
+  const isOutro = currentSlide === 16;
+
   return (
     <footer className="w-full border-t border-[#344C43]/15 bg-[#FCF8F1] px-4 sm:px-8 py-2.5 shrink-0 z-20">
-      <div className="max-w-[1320px] mx-auto grid grid-cols-5 gap-2 sm:gap-3">
+      <div className="max-w-[1320px] mx-auto grid grid-cols-[repeat(5,minmax(0,1fr))_auto] gap-2 sm:gap-3 items-end">
         {PRESENTERS.map((presenter) => {
           const startSlide = (presenter.id - 1) * 3 + 1;
           const endSlide = presenter.id * 3;
@@ -215,6 +226,28 @@ export const PresenterProgressBar: React.FC<PresenterProgressBarProps> = ({
             </div>
           );
         })}
+
+        {/* Outro Video Segment */}
+        <div className="flex flex-col gap-1 pl-1">
+          <button
+            type="button"
+            onClick={() => onSelectSlide(16)}
+            className={`text-left text-[11px] whitespace-nowrap transition-colors cursor-pointer ${
+              isOutro ? 'font-semibold text-[#C96F50]' : 'text-[#5C635E] hover:text-[#344C43]'
+            }`}
+            title="Jump to Ending Video (After Slide 15)"
+          >
+            Outro
+          </button>
+          <button
+            type="button"
+            onClick={() => onSelectSlide(16)}
+            aria-label="Go to ending video"
+            className={`h-1.5 w-10 rounded-sm transition-colors cursor-pointer ${
+              isOutro ? 'bg-[#C96F50]' : 'bg-[#344C43]/15 hover:bg-[#344C43]/35'
+            }`}
+          />
+        </div>
       </div>
     </footer>
   );
@@ -370,6 +403,35 @@ export const SlideOverviewModal: React.FC<SlideOverviewModalProps> = ({
               </div>
             );
           })}
+
+          <div className="pt-2 border-t border-[#344C43]/15">
+            <button
+              type="button"
+              onClick={() => {
+                onSelectSlide(16);
+                onClose();
+              }}
+              className={`w-full text-left p-4 rounded-lg border transition-colors cursor-pointer flex items-center justify-between gap-4 ${
+                currentSlide === 16
+                  ? 'bg-[#344C43] text-[#F7F0E5] border-[#344C43]'
+                  : 'bg-[#FCF8F1] text-[#292E2B] border-[#344C43]/15 hover:border-[#C96F50]'
+              }`}
+            >
+              <div>
+                <div
+                  className={`font-mono text-xs font-semibold mb-0.5 ${
+                    currentSlide === 16 ? 'text-[#E7A66A]' : 'text-[#C96F50]'
+                  }`}
+                >
+                  Closing Video · After Slide 15
+                </div>
+                <div className="font-display font-semibold text-sm">
+                  That’s the End of Our Presentation (HD Video with Audio)
+                </div>
+              </div>
+              <span className="font-mono text-xs">Outro →</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>
